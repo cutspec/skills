@@ -46,8 +46,8 @@ cutspec silences clip.mp4 --noise-db -35 --min-duration 0.5 --json
 cutspec contact-sheet clip.mp4 --interval 2 --columns 4 --rows 3 -o sheet.jpg --json
 cutspec transcript clip.mp4 --language en --json
 
-# TTS Voiceover Synthesis (Fish Audio + OpenAI-compatible /audio/speech) -> asset://...
-cutspec tts "Hello from CutSpec" [--provider auto|fish_audio|openai_compat] [--voice ...] [--speed 1.0] [--ref-audio sample.wav] [-o voice.mp3] --json
+# TTS Voiceover Synthesis (Fish Audio s3-pro + OpenAI-compatible /audio/speech) -> asset://...
+cutspec tts "Hello from CutSpec" [--provider auto|fish_audio|openai_compat] [--voice ...] [--speed 1.0] [--ref-audio sample.wav --ref-text "Exact transcript"] [-o voice.mp3] --json
 
 # Schema & Validation (validate --remote always runs fast offline check with enum hints first)
 cutspec schema [--enums | --section <name>]
@@ -118,8 +118,16 @@ Replaces `create_upload_link`/`get_upload_status` with direct local-file `upload
 ## 6. Job Lifecycle, Credits & Error Handling
 
 - **Terminal states**: `COMPLETED`, `FAILED` (non-terminal: `QUEUED`, `NORMALIZING_COLOR`, `RUNNING_GPU`, `ENCODING_FINAL`, etc.).
-- **Credit settlement**:
+- **Credit settlement & pricing**:
   - Perception endpoints (`inspect`, `silences`, `contact-sheet`, `transcript`) cost **0 credits**.
+  - Pure-CPU 1080p render: **1 credit / sec** (4K: 2 credits / sec); Skia pill-box captions: **+1 credit / sec**.
+  - **TTS Voiceover** (`POST /v1/media/tts`, `cutspec tts`, MCP `generate_tts`, or inline `audio_overlay[].tts`): **15 credits / 1,000 UTF-8 bytes** (min 1 credit; ~45 credits / 1,000 CJK chars; 100% auto-refund on failure).
+  - **Modal GPU stages** (additive on top of base render):
+    - AI Auto-Reframe (`crop: "auto_reframe*"`): **+2 credits / sec**
+    - AI Background Removal (`background_removal`): **+3 credits / sec**
+    - Practical-RIFE Frame Interpolation (`frame_interpolation`): **+4 credits / sec**
+    - Lip-Sync (`fast` MuseTalk / `quality` LatentSync / `studio`): **+12 / +20 / +35 credits / sec** (talking segments only when `only_talking_segments: true`)
+    - Single-Image Digital Human (`timeline[].avatar`, MiniMax-H3 Ref2VA): **+15 credits / sec**
   - Render jobs reserve `estimated_credits` at submit time and settle `actual_credits` on completion.
   - **`FAILED` jobs automatically refund 100% of reserved credits.**
 - **Idempotency**: Repeating `POST /v1/renders` with the same `Idempotency-Key` within 24h returns `200 OK` with the original `job_id` without re-charging.
