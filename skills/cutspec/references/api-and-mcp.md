@@ -100,10 +100,10 @@ Replaces `create_upload_link`/`get_upload_status` with direct local-file `upload
 | `POST /v1/media/contact-sheet` | Extract keyframe grid | `{"source", "interval_sec": 2, "columns": 4, "rows": 3}` |
 | `POST /v1/media/transcript` | Word-level ASR transcript | `{"source", "language": "en"}` |
 | `POST /v1/media/tts` | Synthesize TTS voiceover -> `asset://...` | `{"text", "provider": "auto|fish_audio|openai_compat", "voice", "model", "speed", "format", "reference_audio"}` |
-| `POST /v1/renders/validate` | Dry-run validate + estimate | Raw Timeline JSON body; returns `valid`, `estimated_credits`, `has_gpu_stage`, `errors` |
+| `POST /v1/renders/validate` | Dry-run validate + estimate | Raw Timeline JSON body; returns `valid`, `estimated_credits`, itemized `credits_breakdown`, `has_gpu_stage`, self-healing `errors` |
 | `POST /v1/renders` | Submit async render (`202`) | Raw Timeline JSON body + `Idempotency-Key` header |
 | `GET /v1/renders` | List recent render jobs | Workspace-scoped |
-| `GET /v1/renders/{id}` | Poll render status & URLs | Returns `status`, `progress`, `stages`, `output_url`, `thumbnail_url`, `actual_credits` |
+| `GET /v1/renders/{id}` | Poll render status & URLs | Returns `status`, `progress`, `stages`, `output_url`, `thumbnail_url`, `actual_credits`, `credits_breakdown` |
 
 ---
 
